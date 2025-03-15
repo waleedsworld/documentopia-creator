@@ -15,7 +15,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
   },
   global: {
     headers: {
-      'x-client-info': `lovable-ai-builder@1.0.0`,
+      'x-client-info': `docgen@1.0.0`,
     },
   },
 });
