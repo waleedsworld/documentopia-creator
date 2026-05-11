@@ -16,6 +16,7 @@
 
     --primary: 210 100% 50%;
     --primary-foreground: 0 0% 100%;
+    --primary-rgb: 0, 133, 255;
 
     --secondary: 210 20% 96%;
     --secondary-foreground: 220 20% 10%;
@@ -57,6 +58,7 @@
 
     --primary: 210 100% 50%;
     --primary-foreground: 0 0% 100%;
+    --primary-rgb: 0, 133, 255;
 
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;

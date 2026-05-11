@@ -6,6 +6,7 @@ import { UserCircle, Crown, ChevronDown } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
+import ModeToggle from '@/components/ModeToggle';
 
 const Header: React.FC = () => {
   const location = useLocation();
@@ -94,10 +95,10 @@ const Header: React.FC = () => {
 
   return (
     <header className="fixed w-full bg-background/80 backdrop-blur-md z-10 border-b">
-      <div className="container flex h-16 items-center justify-between py-4">
-        <div className="flex gap-6 md:gap-10">
+      <div className="container flex h-16 items-center justify-between gap-2 py-4">
+        <div className="flex items-center gap-4 sm:gap-6 md:gap-10">
           <Link to="/" className="flex items-center space-x-2">
-            <span className="font-bold text-xl">DocGen</span>
+            <span className="font-bold text-lg sm:text-xl">DocGen</span>
             {isSubscribed && (
               <Badge variant="default" className="bg-purple-500 hover:bg-purple-600 ml-2 flex items-center gap-1">
                 <Crown className="h-3 w-3" />
@@ -105,7 +106,7 @@ const Header: React.FC = () => {
               </Badge>
             )}
           </Link>
-          <nav className="flex gap-6">
+          <nav className="flex gap-4 sm:gap-6">
             <Link
               to="/"
               className={`text-sm font-medium transition-colors hover:text-primary ${
@@ -124,26 +125,27 @@ const Header: React.FC = () => {
             </Link>
           </nav>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <ModeToggle />
           {isAuthenticated ? (
-            <div className="flex items-center">
+            <div className="flex items-center gap-1">
               {isSubscribed && (
-                <Badge variant="outline" className="border-purple-500 text-purple-500 mr-3">
+                <Badge variant="outline" className="hidden border-purple-500 text-purple-500 sm:flex">
                   <Crown className="h-3 w-3 mr-1 text-purple-500" />
                   Premium
                 </Badge>
               )}
               <Link to="/dashboard">
-                <Button size="sm" variant="ghost">
-                  <UserCircle className="mr-2 h-4 w-4" />
-                  Dashboard
+                <Button size="sm" variant="ghost" className="px-2 sm:px-3">
+                  <UserCircle className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Dashboard</span>
                 </Button>
               </Link>
-              <Button 
-                size="sm" 
-                variant="ghost" 
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={handleSignOut}
-                className="hover:bg-red-100 hover:text-red-600 transition-colors"
+                className="px-2 hover:bg-red-100 hover:text-red-600 transition-colors sm:px-3"
               >
                 Sign Out
               </Button>

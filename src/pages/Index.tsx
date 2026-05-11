@@ -3,6 +3,7 @@ import React from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import Features from '@/components/Features';
+import Footer from '@/components/Footer';
 import DocumentCard from '@/components/DocumentCard';
 import { Section, Container, Heading, Text, Button } from '@/components/ui-components';
 import { ArrowRight } from 'lucide-react';
@@ -109,6 +110,8 @@ const Index = () => {
           </div>
         </Container>
       </Section>
+
+      <Footer />
     </div>
   );
 };
