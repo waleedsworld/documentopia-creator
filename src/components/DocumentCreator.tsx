@@ -12,14 +12,19 @@ import { Link2Icon, FileIcon, BookOpenIcon, AlertTriangleIcon, CheckCircle2Icon,
 import { supabase } from '@/integrations/supabase/client';
 import SubscriptionModal from '@/components/SubscriptionModal';
 import { Badge } from '@/components/ui-components';
+import DocumentTemplates from '@/components/DocumentTemplates';
+import type { DocumentTemplate } from '@/lib/document-templates';
+import {
+  TRIAL_USED_KEY,
+  canGenerateDocument as canGenerateDocumentRule,
+  normalizeDownloadUrl,
+} from '@/lib/document-access';
 
 interface GenerateDocumentResponse {
   success: boolean;
   download_url: string;
   filename: string;
 }
-
-const TRIAL_USED_KEY = 'document_trial_used';
 
 const DocumentCreator = () => {
   const navigate = useNavigate();
@@ -41,6 +46,27 @@ const DocumentCreator = () => {
   const [preventRedirect, setPreventRedirect] = useState(false);
   const [trialStatusChecked, setTrialStatusChecked] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const promptRef = React.useRef<HTMLTextAreaElement>(null);
+
+  const applyTemplate = (template: DocumentTemplate) => {
+    setPrompt(template.prompt);
+    setNumPages(template.pages);
+    setActiveTemplateId(template.id);
+    // Bring the editor into view and place the cursor ready to personalise.
+    setTimeout(() => {
+      const el = promptRef.current;
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+        el.setSelectionRange(el.value.length, el.value.length);
+      }
+    }, 50);
+    toast({
+      title: `“${template.title}” template applied`,
+      description: 'Tweak the details in brackets, then generate your document.',
+    });
+  };
 
   const checkUserSession = useCallback(async () => {
     try {
@@ -285,11 +311,8 @@ const DocumentCreator = () => {
     };
   }, [checkAuthAndSubscription]);
 
-  const canGenerateDocument = () => {
-    if (!isAuthenticated) return false;
-    if (isSubscribed) return true;
-    return !freeTrialUsed;
-  };
+  const canGenerateDocument = () =>
+    canGenerateDocumentRule({ isAuthenticated, isSubscribed, freeTrialUsed });
 
   const updateTrialUsage = async () => {
     if (!userId) return false;
@@ -450,11 +473,8 @@ const DocumentCreator = () => {
       console.log("API response:", data);
       
       if (data.success) {
-        let formattedUrl = data.download_url;
-        if (formattedUrl.startsWith('http://')) {
-          formattedUrl = formattedUrl.replace('http://', 'https://');
-        }
-        
+        const formattedUrl = normalizeDownloadUrl(data.download_url);
+
         setDocumentUrl(formattedUrl);
         setFilename(data.filename);
         
@@ -636,7 +656,13 @@ const DocumentCreator = () => {
     <div className="container relative py-8 animate-in fade-in slide-in-from-bottom-5 duration-500">
       <div className="mx-auto w-full max-w-2xl lg:max-w-4xl">
         {renderTrialStatus()}
-        
+
+        <DocumentTemplates
+          onSelect={applyTemplate}
+          activeTemplateId={activeTemplateId}
+          disabled={isGenerating}
+        />
+
         <Card className="w-full shadow-md mb-6">
           <CardHeader className="border-b bg-card/50">
             <div className="flex items-center justify-between">
@@ -675,9 +701,14 @@ const DocumentCreator = () => {
                 </Label>
                 <Textarea
                   id="prompt"
+                  ref={promptRef}
                   placeholder="Enter the topic for your document..."
                   value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
+                  onChange={(e) => {
+                    setPrompt(e.target.value);
+                    // Once the user edits the text, it's no longer a pristine template.
+                    if (activeTemplateId) setActiveTemplateId(null);
+                  }}
                   disabled={isGenerating}
                   className="min-h-24 resize-none focus:ring-1 focus:ring-primary/50"
                 />
