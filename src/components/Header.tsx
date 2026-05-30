@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import ModeToggle from '@/components/ModeToggle';
+import MobileNav from '@/components/MobileNav';
 
 const Header: React.FC = () => {
   const location = useLocation();
@@ -106,7 +107,7 @@ const Header: React.FC = () => {
               </Badge>
             )}
           </Link>
-          <nav className="flex gap-4 sm:gap-6">
+          <nav className="hidden md:flex gap-4 sm:gap-6">
             <Link
               to="/"
               className={`text-sm font-medium transition-colors hover:text-primary ${
@@ -123,10 +124,19 @@ const Header: React.FC = () => {
             >
               Create
             </Link>
+            <Link
+              to="/templates"
+              className={`text-sm font-medium transition-colors hover:text-primary ${
+                location.pathname === '/templates' ? 'text-foreground' : 'text-foreground/60'
+              }`}
+            >
+              Templates
+            </Link>
           </nav>
         </div>
         <div className="flex items-center gap-1 sm:gap-2">
           <ModeToggle />
+          <div className="hidden md:flex items-center gap-1 sm:gap-2">
           {isAuthenticated ? (
             <div className="flex items-center gap-1">
               {isSubscribed && (
@@ -155,6 +165,13 @@ const Header: React.FC = () => {
               Sign In
             </Button>
           )}
+          </div>
+          <MobileNav
+            isAuthenticated={isAuthenticated}
+            isSubscribed={isSubscribed}
+            onSignIn={handleSignIn}
+            onSignOut={handleSignOut}
+          />
         </div>
       </div>
     </header>
