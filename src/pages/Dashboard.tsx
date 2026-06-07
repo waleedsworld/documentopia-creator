@@ -3,8 +3,9 @@ import React, { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Loader2, FileText, Settings, Clock } from 'lucide-react';
+import { FileText, Settings, Clock, ArrowRight } from 'lucide-react';
 import { Section, Container, Heading, Text } from '@/components/ui-components';
+import { PageLoader, RowSkeleton } from '@/components/ui/loading';
 import AuthCheck from '@/components/AuthCheck';
 import { toast } from '@/hooks/use-toast';
 
@@ -77,12 +78,7 @@ const Dashboard = () => {
   }, [navigate]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <span className="ml-2">Loading dashboard...</span>
-      </div>
-    );
+    return <PageLoader label="Loading your dashboard…" />;
   }
 
   return (
@@ -122,13 +118,19 @@ const Dashboard = () => {
             {documents.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {documents.map((doc) => (
-                  <div 
-                    key={doc.id} 
-                    className="border rounded-lg p-4 hover:bg-muted/50 transition-colors cursor-pointer"
+                  <div
+                    key={doc.id}
+                    className="group card-lift glow-hover border border-border/50 rounded-xl p-4 bg-card hover:bg-muted/30 cursor-pointer"
                     onClick={() => navigate(`/document/${doc.id}`)}
                   >
-                    <div className="flex justify-between items-start mb-2">
-                      <h3 className="font-medium">{doc.title || 'Untitled Document'}</h3>
+                    <div className="flex justify-between items-start mb-3 gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <FileText className="h-4 w-4" />
+                        </span>
+                        <h3 className="font-medium truncate">{doc.title || 'Untitled Document'}</h3>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 -translate-x-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0" />
                     </div>
                     <div className="flex items-center text-muted-foreground text-sm">
                       <Clock className="h-3 w-3 mr-1" />
@@ -138,15 +140,21 @@ const Dashboard = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 border rounded-lg bg-muted/20">
-                <FileText className="h-10 w-10 mx-auto mb-2 text-muted-foreground" />
-                <Text.Muted>No documents yet. Create your first one!</Text.Muted>
-                <Button 
-                  className="mt-4" 
-                  onClick={() => navigate('/create')}
-                >
-                  Create Document
-                </Button>
+              <div className="relative overflow-hidden text-center py-14 px-6 border border-dashed border-border/60 rounded-2xl bg-grid">
+                <div className="aurora absolute inset-0 opacity-60 pointer-events-none" aria-hidden="true" />
+                <div className="relative z-10">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-soft animate-float">
+                    <FileText className="h-7 w-7" />
+                  </div>
+                  <h3 className="text-lg font-semibold mb-1">No documents yet</h3>
+                  <Text.Muted className="max-w-sm mx-auto">
+                    Your generated documents will show up here. Create your first one in seconds.
+                  </Text.Muted>
+                  <Button className="mt-5 active:scale-95" onClick={() => navigate('/create')}>
+                    <FileText className="h-4 w-4 mr-2" />
+                    Create your first document
+                  </Button>
+                </div>
               </div>
             )}
           </Section>

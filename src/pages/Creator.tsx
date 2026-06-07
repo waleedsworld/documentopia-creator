@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import DocumentCreator from '@/components/DocumentCreator';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2 } from 'lucide-react';
+import { PageLoader } from '@/components/ui/loading';
 import { toast } from '@/hooks/use-toast';
 
 const Creator = () => {
@@ -123,14 +123,7 @@ const Creator = () => {
   }, [location.hash]);
 
   if (isCheckingAuth) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-4" />
-          <p className="text-muted-foreground">Checking authentication...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader label="Checking authentication…" />;
   }
 
   return (
