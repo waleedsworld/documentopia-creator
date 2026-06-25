@@ -28,8 +28,15 @@ export const AnimatedText: React.FC<AnimatedTextProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const startTyping = () => {
-    if (!animated) {
+    // Skip the typewriter effect when animation is disabled or the user prefers
+    // reduced motion: render the full text immediately instead.
+    if (!animated || prefersReducedMotion) {
       setDisplayedText(textArray[currentTextIndex]);
       return;
     }
