@@ -2,20 +2,27 @@
 import React from 'react';
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
+import HeroVariantB from '@/components/HeroVariantB';
 import Features from '@/components/Features';
 import Footer from '@/components/Footer';
+import SkipLink from '@/components/SkipLink';
 import DocumentCard from '@/components/DocumentCard';
 import { Section, Container, Heading, Text, Button } from '@/components/ui-components';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import AuthCheck from '@/components/AuthCheck';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
 const Index = () => {
   const navigate = useNavigate();
-  
+
+  // Landing-page A/B toggle. ?variant=b renders the alternate hero;
+  // anything else (including no param) renders the default control hero.
+  const [searchParams] = useSearchParams();
+  const heroVariant = searchParams.get('variant') === 'b' ? 'b' : 'a';
+
   const exampleDocs = [
     {
       title: 'Project Proposal',
@@ -52,10 +59,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen">
+      <SkipLink />
       <Header />
-      <Hero />
+      <main id="main-content" tabIndex={-1} className="outline-none">
+      {heroVariant === 'b' ? <HeroVariantB /> : <Hero />}
       <Features />
-      
+
       <Section>
         <Container>
           <div className="max-w-2xl mx-auto text-center mb-12">
@@ -110,6 +119,7 @@ const Index = () => {
           </div>
         </Container>
       </Section>
+      </main>
 
       <Footer />
     </div>
