@@ -1,0 +1,10 @@
+# robots.txt for DocGen — AI Document Creator
+# https://documentopia-creator.pages.dev
+
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /auth
+
+# Sitemap
+Sitemap: https://documentopia-creator.pages.dev/sitemap.xml
